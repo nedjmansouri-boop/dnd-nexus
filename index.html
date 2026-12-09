@@ -125,4 +125,20 @@ document.getElementById('map').addEventListener('dragover',e=>e.preventDefault()
 document.getElementById('map').addEventListener('drop',e=>{e.preventDefault();let t=document.querySelector('.token[style*="--dragging"]');});
 (function restore(){let c=JSON.parse(localStorage.getItem('nexus-character')||'null');if(c)Object.keys(c).forEach(id=>{let el=document.getElementById(id);if(el)el.value=c[id]});})();
 </script>
-</body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://wbqmgrmiuiahyqlgsxmd.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_MJ7eWfqosj0ea4vhdmN6mg_2QmzT0Pr";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+console.log("Connexion à Supabase initialisée !");
+</script>
+
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D&D Nexus — Prototype</title>
+<style>
+:root{--bg:#0d0d16;--panel:#171725;--panel2:#202033;--line:#39364e;--gold:#d8b46a;--purple:#8e5cff;--text:#f2eee7;--muted:#aaa4b7;--green:#57d69a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#302347 0,#11101a 45%,#090910 100%);color:var(--text);font:15px/1.45 system-ui,Segoe UI,sans-serif}
+header{height:68px;display:flex;align-items:center;gap:24px;padding:0 22px;border-bottom:1px solid var(--line);background:#10101aeF;position:sticky;top:0;z-index:5}
+.brand{font:700 24px Georgia,serif;letter-spacing:.5px;color:#f5e8ca;white-space:nowrap}.brand b{color:#d34a50;font-size:28px;margin-right:8px}
+nav{display:flex;gap:7px;flex:1;overflow:auto}button,.tab{border:1px solid transparent;background:transparent;color:var(--muted);padding:10px 13px;border-radius:10px;cursor:pointer;font:inherit;white-space:nowrap}
+button:hover,.tab:hover{background:#29243b;color:white}.tab.active{background:#34234f;border-color:#64439b;color:white}.status{color:var(--green);font-size:13px;white-space:nowrap}
+main{max-width:1500px;margin:auto;padding:20px;display:grid;grid-template-columns: minmax(0,1fr) 340px;gap:16px}
+.panel{background:linear-gradient(145deg,#1b1a2a,#13131f);border:1px solid var(--line);border-radius:15px;box-shadow:0 12px 30px #0005;overflow:hidden}
+.panelhead{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-weight:650}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.left{display:flex;flex-direction:column;gap:14px;min-width:0}.right{display:flex;flex-direction:column;gap:14px}
+.cameras{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:12px}
+.cam{height:105px;border:1px solid #49425f;border-radius:11px;background:linear-gradient(135deg,#343047,#1a1b29);display:flex;flex-direction:column;justify-content:space-between;padding:9px;position:relative;overflow:hidden}
+.cam:before{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:#a78bd522;right:-20px;top:-25px}
+.cam strong,.cam span{position:relative}.cam .avatar{font-size:27px}.cam .live{font-size:11px;color:var(--green)}
+.map{height:430px;position:relative;background-color:#272a2a;background-image:linear-gradient(#b1a77d18 1px,transparent 1px),linear-gradient(90deg,#b1a77d18 1px,transparent 1px),radial-gradient(ellipse at 50% 50%,#5a5844,#292c2b 68%,#1b2022);background-size:42px 42px,42px 42px,100% 100%;overflow:hidden}
+.map:before{content:"";position:absolute;inset:8%;border:5px solid #887b59;border-radius:18px;box-shadow:inset 0 0 0 5px #171a1a,0 0 35px #0009;background:repeating-linear-gradient(45deg,#82765b15 0 8px,transparent 8px 18px)}
+.token{position:absolute;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:25px;border:3px solid var(--gold);background:#272136;box-shadow:0 4px 12px #000b;z-index:2;cursor:grab}
+.t1{left:47%;top:43%}.t2{left:25%;top:60%;border-color:#65a9ff}.t3{left:70%;top:30%;border-color:#e66a6a}.t4{left:68%;top:68%;border-color:#b78aff}
+.maplabel{position:absolute;top:18px;left:20px;z-index:3;background:#111b;padding:7px 10px;border-radius:8px;font-size:12px}
+.toolbar{padding:9px 13px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.toolbar button,.action{background:#28243a;border:1px solid #4b4265;color:#eee}
+.chat{padding:12px 15px;min-height:110px}.msg{margin:6px 0;color:#ddd}.msg b{color:var(--gold)}
+input,textarea,select{background:#11111b;border:1px solid #454057;color:var(--text);border-radius:8px;padding:9px;font:inherit;min-width:0;width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}.primary{background:linear-gradient(135deg,#7546c7,#4c2b83);color:white;border:1px solid #9a72e2}.gold{color:var(--gold)}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:12px}.stat{background:#11111d;border:1px solid #3b374d;border-radius:9px;text-align:center;padding:9px}.stat input{text-align:center;font-weight:700;font-size:18px;padding:3px;border:0;background:transparent}.stat label{font-size:11px;color:var(--muted)}
+.profile{padding:12px;display:flex;gap:12px;align-items:center}.portrait{width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#59476a,#27253a);display:grid;place-items:center;font-size:38px;border:1px solid #77618f}
+.roll{padding:14px}.dice{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}.dice button{background:#29243a;border:1px solid #4c4265;padding:9px 4px}.dice button.selected{background:#613ba0;border-color:#c3a0ff;color:white}.result{font:700 54px Georgia,serif;text-align:center;color:#e5c7ff;text-shadow:0 0 22px #a45bff;padding:10px}.history{font-size:12px;color:var(--muted);max-height:70px;overflow:auto}
+.section{display:none}.section.active{display:block}.hidden{display:none}
+footer{text-align:center;color:#777184;padding:10px 20px 25px;font-size:12px}
+@media(max-width:950px){main{grid-template-columns:1fr}.right{display:grid;grid-template-columns:1fr 1fr}.cameras{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){header{gap:10px;padding:0 10px}.brand{font-size:18px}main{padding:10px}.right{display:flex}.map{height:310px}.cam{height:90px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><b>♜</b>D&D NEXUS</div>
+ <nav>
+  <button class="tab active" data-tab="table">⚔ Table</button>
+  <button class="tab" data-tab="fiche">♙ Personnage</button>
+  <button class="tab" data-tab="campagne">📜 Campagne</button>
+ </nav>
+ <div class="status">● Salle locale</div>
+</header>
+<main>
+ <section class="left">
+  <div class="panel">
+   <div class="panelhead"><span>🎥 Joueurs de la compagnie</span><span class="small">Aperçu — 8 places</span></div>
+   <div class="cameras" id="cameras">
+    <div class="cam"><span class="live">● Joueur 1</span><strong><span class="avatar">🧝</span> Nedjy</strong></div>
+    <div class="cam"><span class="live">● Joueur 2</span><strong><span class="avatar">🧙</span> Boa</strong></div>
+    <div class="cam"><span class="live">○ Place libre</span><strong><span class="avatar">＋</span> Joueur 3</strong></div>
+    <div class="cam"><span class="live">○ Place libre</span><strong><span class="avatar">＋</span> Joueur 4</strong></div>
+    <div class="cam"><span class="live">○ Place libre</span><strong><span class="avatar">＋</span> Joueur 5</strong></div>
+    <div class="cam"><span class="live">○ Place libre</span><strong><span class="avatar">＋</span> Joueur 6</strong></div>
+    <div class="cam"><span class="live">○ Place libre</span><strong><span class="avatar">＋</span> Joueur 7</strong></div>
+    <div class="cam"><span class="live">○ Place libre</span><strong><span class="avatar">＋</span> Joueur 8</strong></div>
+   </div>
+   <div class="toolbar"><button onclick="alert('La visioconférence réelle sera ajoutée dans une prochaine étape.')">🎙 Micro</button><button onclick="alert('La caméra réelle sera ajoutée dans une prochaine étape.')">📷 Caméra</button><button class="action" onclick="copyInvite()">🔗 Copier le lien d’invitation</button></div>
+  </div>
+  <div class="panel section active" id="table">
+   <div class="panelhead"><span>🗺️ La table d’aventure</span><span class="small">Ruines oubliées · Scénario de démonstration</span></div>
+   <div class="map" id="map"><div class="maplabel">GRILLE • Déplace les pions à la souris</div>
+    <div class="token t1" draggable="true" title="Ton personnage">🧝</div><div class="token t2" draggable="true" title="Allié">🧙</div><div class="token t3" draggable="true" title="Gobelin">👺</div><div class="token t4" draggable="true" title="Alliée">🛡️</div>
+   </div>
+   <div class="toolbar"><button onclick="alert('Outil de placement à développer.')">＋ Ajouter un pion</button><button onclick="alert('Import de carte prévu dans une prochaine version.')">🖼 Importer une carte</button><button onclick="alert('Mode maître du jeu prévu dans une prochaine version.')">👑 Mode MJ</button></div>
+  </div>
+  <div class="panel section" id="fiche">
+   <div class="panelhead">♙ Fiche de personnage modifiable</div>
+   <div class="profile"><div class="portrait">🧝</div><div style="flex:1"><label class="small">Nom du personnage</label><input id="charName" value="Nedjy — Roublard"><div class="small">Niveau <input id="level" type="number" value="2" min="1" max="20" style="width:60px"> · Classe : Roublard</div></div></div>
+   <div class="statgrid">
+    <div class="stat"><label>FOR</label><input id="for" type="number" value="13"></div><div class="stat"><label>DEX</label><input id="dex" type="number" value="15"></div><div class="stat"><label>CON</label><input id="con" type="number" value="12"></div>
+    <div class="stat"><label>INT</label><input id="int" type="number" value="12"></div><div class="stat"><label>SAG</label><input id="sag" type="number" value="9"></div><div class="stat"><label>CHA</label><input id="cha" type="number" value="15"></div>
+   </div>
+   <div style="padding:0 12px 14px"><div class="row"><label class="small">Points de vie<input id="hp" type="number" value="15"></label><label class="small">Classe d’armure<input id="ac" type="number" value="14"></label><label class="small">Initiative<input id="init" value="+2"></label></div><p class="small">Les modifications sont conservées dans ce navigateur lorsque tu cliques sur « Sauvegarder ».</p><button class="primary" onclick="saveCharacter()">💾 Sauvegarder la fiche</button></div>
+  </div>
+  <div class="panel section" id="campagne">
+   <div class="panelhead">📜 Campagne et sauvegarde</div>
+   <div style="padding:14px"><label class="small">Nom de la campagne</label><input id="campaignName" value="Les secrets des ruines oubliées"><label class="small">Résumé / notes de session</label><textarea id="notes" rows="5" placeholder="Événements, PNJ rencontrés, prochaines pistes..."></textarea><p><button class="primary" onclick="saveCampaign()">💾 Sauvegarder la campagne</button> <button onclick="loadCampaign()">↻ Charger</button></p><p class="small" id="saveStatus">Aucune sauvegarde récente.</p></div>
+  </div>
+  <div class="panel">
+   <div class="panelhead">💬 Discussion de la table <span class="small">Chat de démonstration</span></div>
+   <div class="chat" id="chat"><div class="msg"><b>Maître du jeu :</b> Les portes des ruines s'ouvrent lentement...</div><div class="msg"><b>Nedjy :</b> Je reste près du pilier.</div></div>
+   <div class="toolbar"><input id="chatInput" placeholder="Écrire un message..." onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">Envoyer</button></div>
+  </div>
+ </section>
+ <aside class="right">
+  <div class="panel">
+   <div class="panelhead">🎲 Lancer les dés</div>
+   <div class="roll"><div class="small">Choisis un dé puis lance-le.</div><div class="dice" id="dice">
+    <button data-d="4">d4</button><button data-d="6">d6</button><button data-d="8">d8</button><button data-d="10">d10</button><button data-d="12">d12</button><button class="selected" data-d="20">d20</button><button data-d="100">d100</button>
+   </div><div class="result" id="result">—</div><button class="primary" style="width:100%" onclick="rollDice()">✦ Lancer le dé</button><div class="history" id="history">Les résultats apparaîtront ici.</div></div>
+  </div>
+  <div class="panel">
+   <div class="panelhead">🎵 Ambiance sonore</div>
+   <div style="padding:14px"><div class="small">Musique de fond — maquette de commande</div><select id="music"><option>Silence</option><option>Taverne médiévale</option><option>Exploration mystérieuse</option><option>Combat épique</option></select><p><button onclick="alert('Le lecteur de musique sera connecté dans une prochaine étape.')">▶ Lecture</button> <button onclick="alert('Musique mise en pause (maquette).')">Ⅱ Pause</button></p><div class="small">Les pistes audio seront intégrées après le prototype.</div></div>
+  </div>
+  <div class="panel">
+   <div class="panelhead">🛡️ Salle de jeu</div>
+   <div style="padding:14px"><label class="small">Code de la salle</label><div class="row"><input id="roomCode" value="NEXUS-8F2K" readonly><button onclick="navigator.clipboard?.writeText(document.getElementById('roomCode').value)">Copier</button></div><p class="small">Prototype local : les autres joueurs ne sont pas encore connectés en direct.</p></div>
+  </div>
+ </aside>
+</main>
+<footer>D&D Nexus · Prototype d’interface v0.1 · Les fonctions multijoueurs et la visioconférence nécessitent un serveur et seront développées ensuite.</footer>
+<script>
+let selectedDie=20;
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')}));
+document.querySelectorAll('#dice button').forEach(b=>b.addEventListener('click',()=>{selectedDie=+b.dataset.d;document.querySelectorAll('#dice button').forEach(x=>x.classList.toggle('selected',x===b))}));
+function rollDice(){const n=Math.floor(Math.random()*selectedDie)+1;document.getElementById('result').textContent=n;const h=document.getElementById('history');h.textContent=`d${selectedDie} : ${n} · `+h.textContent; if(h.textContent.length>500)h.textContent=h.textContent.slice(0,500)}
+function getCharacter(){let ids=['charName','level','for','dex','con','int','sag','cha','hp','ac','init'];let o={};ids.forEach(id=>o[id]=document.getElementById(id).value);return o}
+function saveCharacter(){localStorage.setItem('nexus-character',JSON.stringify(getCharacter()));document.getElementById('saveStatus').textContent='Fiche sauvegardée sur cet appareil.';alert('Fiche sauvegardée sur cet appareil.')}
+function saveCampaign(){localStorage.setItem('nexus-campaign',JSON.stringify({name:document.getElementById('campaignName').value,notes:document.getElementById('notes').value}));document.getElementById('saveStatus').textContent='Campagne sauvegardée sur cet appareil.'}
+function loadCampaign(){let c=JSON.parse(localStorage.getItem('nexus-campaign')||'null');if(!c){alert('Aucune campagne sauvegardée sur cet appareil.');return}document.getElementById('campaignName').value=c.name;document.getElementById('notes').value=c.notes;document.getElementById('saveStatus').textContent='Campagne chargée.'}
+function sendChat(){let i=document.getElementById('chatInput');if(!i.value.trim())return;let d=document.createElement('div');d.className='msg';let b=document.createElement('b');b.textContent='Toi : ';d.append(b,document.createTextNode(i.value));document.getElementById('chat').append(d);i.value=''}
+function copyInvite(){let text='Invitation D&D Nexus — prototype. Le lien de salle sera activé avec le serveur multijoueur.';if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert('Texte d’invitation copié.'));else alert(text)}
+document.querySelectorAll('.token').forEach(t=>{t.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',''));});
+document.getElementById('map').addEventListener('dragover',e=>e.preventDefault());
+document.getElementById('map').addEventListener('drop',e=>{e.preventDefault();let t=document.querySelector('.token[style*="--dragging"]');});
+(function restore(){let c=JSON.parse(localStorage.getItem('nexus-character')||'null');if(c)Object.keys(c).forEach(id=>{let el=document.getElementById(id);if(el)el.value=c[id]});})();
+</script>
+</body></html>
